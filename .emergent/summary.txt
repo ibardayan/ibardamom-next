@@ -1,0 +1,74 @@
+<analysis>
+The trajectory chronicles an iterative, bug-fixing journey, heavily reliant on the . Initially, the AI engineer addressed blog content rendering from raw HTML, moving through several fixes to the  function in  to correctly parse mixed HTML/markdown, and handle emoji removal. A major recurring challenge involved image display in blog posts, revealing issues with HEIC formats, incorrect image source fields, and the need to use specific user-provided JPGs.
+
+Subsequently, the focus shifted to the RichTextEditor in . The AI engineer repeatedly attempted to implement custom formatting buttons (Consejo, Importante, etc.), struggling with ReactQuill's API, timing issues,  warnings, and the persistence of styles in the published blog vs. the editor. Despite multiple  calls and extensive code modifications to implement Quill blots, attributors, and  strategies, the custom buttons were eventually removed at the user's request due to their non-functionality and perceived cost.
+
+The current work involves implementing new H3 highlight styles, but has been interrupted by a new critical bug where the editor loses focus after each character typed, which the AI has attributed to a  prop on ReactQuill.
+</analysis>
+
+<product_requirements>
+The  application is an e-commerce and motherhood resource platform. The core product requirements and their evolution throughout the development trajectory are:
+
+1.  **Blog Functionality:** Restore and enhance the internal blog after Shopify integration issues. This includes:
+    *   Fixing content display (no raw HTML, correct formatting, emoji removal).
+    *   Ensuring professional formatting (stable CSS classes for headers, callouts) reflects from editor to published view.
+    *   Resolving  errors related to blog post management and save operations.
+    *   Allowing custom H3 highlight styles (green, red, orange, blue, yellow).
+
+2.  **Homepage Hero Carousel:** Implement a dynamic, rotating carousel for the homepage, with images, titles, and CTA buttons, all editable via the Admin Panel.
+
+3.  **Responsiveness (Mobile UX):** Ensure the application is fully responsive, particularly for the , header navigation, , and .
+
+4.  **Image Management:**
+    *   Improve image upload experience (Cloudinary configuration).
+    *   Fix broken blog images, initially due to  format, then ensuring specific user-provided JPG images are correctly used and displayed consistently across admin and frontend.
+
+5.  **Content Consistency & Integrity:** Prevent raw HTML display, ensure editor styles persist, and systematically remove visible emojis. The editor should maintain focus during typing.
+</product_requirements>
+
+<key_technical_concepts>
+-   **Next.js/React**: Core frontend and API route development.
+-   **MongoDB**: Persistent data storage.
+-   **Tailwind CSS/Shadcn UI**: Styling and responsive design.
+-   **Cloudinary**: Image upload and management.
+-   **ReactQuill**: Rich text editor for blog posts, extensively modified.
+-   ****: Critical for debugging and identifying root causes.
+-   **Quill Blots/Attributors**: Advanced ReactQuill customization (attempted).
+</key_technical_concepts>
+
+<code_architecture>
+
+
+-   ****: Central for admin tasks. Modified to fix ,  status logic, mobile responsiveness, add Carousel tab with , and correct blog post saving logic to match backend API responses.
+-   ****: Main landing page. Replaced  with , made  responsive. The  function was extensively modified from a markdown converter to handle HTML, mixed HTML/markdown, emoji removal, and CSS class preservation, used for .
+-   ****: New component for the homepage carousel, implementing dynamic sliding, navigation, responsiveness, and API integration.
+-   ****: New API for managing carousel slides (CRUD).
+-   ****: API for Cloudinary uploads; adjusted parameters for image quality.
+-   ****: Corrected API endpoint for image uploads.
+-   ****: WYSIWYG editor for blog posts. Underwent significant changes: initial fix for HTML rendering, attempts to implement custom formatting buttons (Consejo, Importante, etc.) using Quill's API (blots, attributors, ), complex initialization logic, and finally removal of these custom buttons. Currently includes logic for H1 underline and H3 highlight.
+-   ****: Blog post API; reviewed for save error diagnosis.
+-   ****: New CSS file created to hold stable styles for blog post elements (headers, callouts) to be used by the frontend.
+-   ****: Main layout file. Modified to import and load .
+-   **Scripts**: Multiple temporary scripts (, , , , etc.) were created and executed to manage database content, particularly for image issues and emoji cleanup.
+-   **Test HTML Files**: Several HTML files (, , , ) were created for isolated testing of editor functionality and CSS class application.
+</code_architecture>
+
+<pending_tasks>
+-   **Drag & Drop Functionality**: For meals in the weekly planner.
+-   **Image Upload Error**: Persistent Error al subir las imágenes due to a Cloudinary service issue (identified by , not addressed yet).
+-   **Emoji Cleanup**: Emojis are still present in the database content (identified by , partially addressed by  but not fully resolved from source).
+-   **RichTextEditor H3 Highlight Variants**: Implement red, orange, blue, and yellow highlight styles for H3, matching the existing green one.
+-   **RichTextEditor Focus Loss**: Fix the bug where the editor loses focus after each character typed.
+</pending_tasks>
+
+<current_work>
+Immediately before this summary, the AI engineer was in the process of implementing new H3 highlight styles for the blog editor, as requested by the user. This involved adding new CSS rules to  for red, orange, blue, and yellow variants of the H3 highlight, to complement the existing green one.
+
+However, this work was interrupted by a new, critical bug reported by the user: Escribo una letra y el cursor pierde el foco. Para poder escribir la siguiente letra, tengo que hacer clic otra vez dentro del editor. (Typing a letter makes the cursor lose focus, requiring a click to type the next).
+
+The AI engineer has diagnosed this issue as the editor losing focus due to continuous re-initialization, specifically pinpointing the  prop on the  component in  as the likely cause. The last action taken was to address this by eliminating the forced re-initialization and optimizing state handling for the .
+</current_work>
+
+<optional_next_step>
+Fix the  focus loss issue by removing the  prop and optimizing state handling.
+</optional_next_step>

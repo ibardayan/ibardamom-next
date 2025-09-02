@@ -1,0 +1,52 @@
+{
+  "name": "@ibardamom - Alimentación Complementaria",
+  "short_name": "@ibardamom",
+  "description": "Acompañando a familias en la alimentación complementaria y maternidad consciente",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8F5F1",
+  "theme_color": "#647863",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable any"
+    }
+  ],
+  "categories": ["health", "lifestyle", "food"],
+  "shortcuts": [
+    {
+      "name": "Recetas",
+      "short_name": "Recetas",
+      "description": "Explorar recetas BLW",
+      "url": "/?section=recetas",
+      "icons": [
+        {
+          "src": "/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Tienda",
+      "short_name": "Tienda",
+      "description": "Ver productos y ebooks",
+      "url": "/?section=tienda",
+      "icons": [
+        {
+          "src": "/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test CSS Classes Editor</title>
+    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    <link rel="stylesheet" href="http://localhost:3000/css/blog-post.css">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .custom-toolbar { padding: 10px; background: #f5f5f5; border: 1px solid #ccc; margin-bottom: 0; }
+        .custom-toolbar button { 
+            margin: 2px; 
+            padding: 8px 12px; 
+            border: 1px solid #ccc; 
+            background: white; 
+            cursor: pointer; 
+            border-radius: 4px;
+        }
+        .custom-toolbar button.h2-btn { background: #fff3cd; color: #856404; border-color: #ffeaa7; }
+        .custom-toolbar button.success { background: #d4edda; color: #155724; border-color: #c3e6cb; }
+        .custom-toolbar button.warning { background: #fff3cd; color: #856404; border-color: #ffeaa7; }
+        .custom-toolbar button.danger { background: #f8d7da; color: #721c24; border-color: #f5c6cb; }
+        .custom-toolbar button.info { background: #d1ecf1; color: #0c5460; border-color: #b6dfeb; }
+        #editor { height: 300px; }
+        .result { margin-top: 20px; padding: 10px; background: #f9f9f9; border: 1px solid #ddd; }
+        .preview { margin-top: 20px; padding: 20px; background: white; border: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+    <h1>Test de CSS Classes - Editor del Blog</h1>
+    
+    <div class="custom-toolbar">
+        <button onclick="insertBlock('h2-orange')" class="h2-btn">H2 Subrayado</button>
+        <button onclick="insertBlock('success')" class="success">💡 Consejo</button>
+        <button onclick="insertBlock('warning')" class="warning">⚠️ Importante</button>
+        <button onclick="insertBlock('danger')" class="danger">🚫 Evitar</button>
+        <button onclick="insertBlock('info')" class="info">ℹ️ Info</button>
+        <button onclick="showContent()">Ver HTML</button>
+        <button onclick="showPreview()">Vista Previa</button>
+    </div>
+    
+    <div id="editor"></div>
+    
+    <div class="result">
+        <h3>HTML generado con clases CSS:</h3>
+        <pre id="htmlContent"></pre>
+    </div>
+    
+    <div class="preview">
+        <h3>Vista previa (como se ve en el frontend):</h3>
+        <article class="post-body" id="previewContent"></article>
+    </div>
+
+    <script>
+        // Initialize Quill editor
+        var quill = new Quill('#editor', {
+            theme: 'snow',
+            modules: {
+                toolbar: [
+                    ['bold', 'italic', 'underline'],
+                    [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                    ['clean']
+                ]
+            }
+        });
+
+        // Function to insert formatted blocks with CSS classes
+        function insertBlock(type) {
+            console.log('Inserting block with CSS classes:', type);
+            
+            const range = quill.getSelection(true);
+            const position = range ? range.index : quill.getLength();
+            
+            let blockHTML = '';
+            
+            switch(type) {
+                case 'h2-orange':
+                    blockHTML = `<h2 class="h2-underline">Título con subrayado naranja</h2>`;
+                    break;
+                case 'success':
+                    blockHTML = `<div class="callout tip"><span class="title">💡 Consejo importante</span><p>Escribe aquí tu consejo o recomendación importante.</p></div>`;
+                    break;
+                case 'warning':
+                    blockHTML = `<div class="callout important"><span class="title">⚠️ Importante recordar</span><p>Información importante que los lectores deben tener en cuenta.</p></div>`;
+                    break;
+                case 'danger':
+                    blockHTML = `<div class="callout avoid"><span class="title">🚫 Evitar o tener cuidado</span><p>Información sobre qué evitar o precauciones importantes.</p></div>`;
+                    break;
+                case 'info':
+                    blockHTML = `<div class="callout info"><span class="title">ℹ️ Información adicional</span><p>Datos útiles o información complementaria para el lector.</p></div>`;
+                    break;
+            }
+            
+            try {
+                // Insert the HTML block with CSS classes
+                quill.clipboard.dangerouslyPasteHTML(position, blockHTML + '\n\n');
+                
+                // Position cursor after the block
+                setTimeout(() => {
+                    const newPosition = position + blockHTML.replace(/<[^>]*>/g, '').length + 2;
+                    quill.setSelection(newPosition);
+                    quill.focus();
+                }, 50);
+                
+                console.log('Block with CSS classes inserted successfully');
+                showContent(); // Auto-update content display
+                showPreview(); // Auto-update preview
+                
+            } catch (error) {
+                console.error('Error inserting block:', error);
+            }
+        }
+
+        // Function to show current HTML content
+        function showContent() {
+            const htmlContent = quill.root.innerHTML;
+            document.getElementById('htmlContent').textContent = htmlContent;
+        }
+        
+        // Function to show preview with CSS classes
+        function showPreview() {
+            const htmlContent = quill.root.innerHTML;
+            document.getElementById('previewContent').innerHTML = htmlContent;
+        }
+
+        // Initial content display
+        quill.on('text-change', function() {
+            showContent();
+            showPreview();
+        });
+        
+        showContent();
+        showPreview();
+    </script>
+</body>
+</html>

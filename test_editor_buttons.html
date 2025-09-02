@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Editor Buttons</title>
+    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .custom-toolbar { padding: 10px; background: #f5f5f5; border: 1px solid #ccc; margin-bottom: 0; }
+        .custom-toolbar button { 
+            margin: 2px; 
+            padding: 8px 12px; 
+            border: 1px solid #ccc; 
+            background: white; 
+            cursor: pointer; 
+            border-radius: 4px;
+        }
+        .custom-toolbar button.success { background: #d4edda; color: #155724; border-color: #c3e6cb; }
+        .custom-toolbar button.warning { background: #fff3cd; color: #856404; border-color: #ffeaa7; }
+        .custom-toolbar button.danger { background: #f8d7da; color: #721c24; border-color: #f5c6cb; }
+        .custom-toolbar button.info { background: #d1ecf1; color: #0c5460; border-color: #b6dfeb; }
+        #editor { height: 300px; }
+        .result { margin-top: 20px; padding: 10px; background: #f9f9f9; border: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+    <h1>Test de Botones del Editor</h1>
+    
+    <div class="custom-toolbar">
+        <button onclick="insertBlock('success')" class="success">💡 Consejo</button>
+        <button onclick="insertBlock('warning')" class="warning">⚠️ Importante</button>
+        <button onclick="insertBlock('danger')" class="danger">🚫 Evitar</button>
+        <button onclick="insertBlock('info')" class="info">ℹ️ Info</button>
+        <button onclick="showContent()">Ver Contenido</button>
+    </div>
+    
+    <div id="editor"></div>
+    
+    <div class="result">
+        <h3>Contenido HTML generado:</h3>
+        <pre id="htmlContent"></pre>
+    </div>
+
+    <script>
+        // Initialize Quill editor
+        var quill = new Quill('#editor', {
+            theme: 'snow',
+            modules: {
+                toolbar: [
+                    ['bold', 'italic', 'underline'],
+                    [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                    ['clean']
+                ]
+            }
+        });
+
+        // Function to insert formatted blocks
+        function insertBlock(type) {
+            console.log('Inserting block:', type);
+            
+            const range = quill.getSelection(true);
+            const position = range ? range.index : quill.getLength();
+            
+            let blockHTML = '';
+            
+            switch(type) {
+                case 'success':
+                    blockHTML = `<div style="background-color: #f0f8f0; padding: 16px; border-radius: 8px; border-left: 4px solid #647863; margin: 16px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"><h4 style="color: #647863; margin: 0 0 8px 0; font-weight: 600; font-size: 16px;">💡 Consejo importante</h4><p style="margin: 0; color: #374151;">Escribe aquí tu consejo o recomendación importante.</p></div>`;
+                    break;
+                case 'warning':
+                    blockHTML = `<div style="background-color: #fff7ed; padding: 16px; border-radius: 8px; border-left: 4px solid #E9A178; margin: 16px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"><h4 style="color: #E9A178; margin: 0 0 8px 0; font-weight: 600; font-size: 16px;">⚠️ Importante recordar</h4><p style="margin: 0; color: #374151;">Información importante que los lectores deben tener en cuenta.</p></div>`;
+                    break;
+                case 'danger':
+                    blockHTML = `<div style="background-color: #fef2f2; padding: 16px; border-radius: 8px; border-left: 4px solid #ef4444; margin: 16px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"><h4 style="color: #ef4444; margin: 0 0 8px 0; font-weight: 600; font-size: 16px;">🚫 Evitar o tener cuidado</h4><p style="margin: 0; color: #374151;">Información sobre qué evitar o precauciones importantes.</p></div>`;
+                    break;
+                case 'info':
+                    blockHTML = `<div style="background-color: #eff6ff; padding: 16px; border-radius: 8px; border-left: 4px solid #3b82f6; margin: 16px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"><h4 style="color: #3b82f6; margin: 0 0 8px 0; font-weight: 600; font-size: 16px;">ℹ️ Información adicional</h4><p style="margin: 0; color: #374151;">Datos útiles o información complementaria para el lector.</p></div>`;
+                    break;
+            }
+            
+            try {
+                // Insert the HTML block
+                quill.clipboard.dangerouslyPasteHTML(position, blockHTML + '\n\n');
+                
+                // Position cursor after the block
+                setTimeout(() => {
+                    const newPosition = position + blockHTML.replace(/<[^>]*>/g, '').length + 2;
+                    quill.setSelection(newPosition);
+                    quill.focus();
+                }, 50);
+                
+                console.log('Block inserted successfully');
+                showContent(); // Auto-update content display
+                
+            } catch (error) {
+                console.error('Error inserting block:', error);
+                
+                // Fallback: insert simple text
+                const simpleText = type === 'success' ? '\n💡 CONSEJO IMPORTANTE:\nEscribe aquí tu consejo.\n\n' :
+                                  type === 'warning' ? '\n⚠️ IMPORTANTE RECORDAR:\nInformación importante.\n\n' :
+                                  type === 'danger' ? '\n🚫 EVITAR O TENER CUIDADO:\nQué evitar.\n\n' :
+                                  '\nℹ️ INFORMACIÓN ADICIONAL:\nDatos útiles.\n\n';
+                
+                quill.insertText(position, simpleText);
+                showContent();
+            }
+        }
+
+        // Function to show current content
+        function showContent() {
+            const htmlContent = quill.root.innerHTML;
+            document.getElementById('htmlContent').textContent = htmlContent;
+        }
+
+        // Initial content display
+        quill.on('text-change', showContent);
+        showContent();
+    </script>
+</body>
+</html>
